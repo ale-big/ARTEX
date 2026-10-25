@@ -14,167 +14,167 @@ import { cn } from "@/lib/utils";
 const DSL_FIELDS: { name: string; desc: string; ops: { op: string; desc: string }[] }[] = [
   {
     name: "domain",
-    desc: "域名（根域名/子域名/服务域名）",
+    desc: "Domínio (raiz/subdomínio/domínio do serviço)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "ip",
-    desc: "IPv4/IPv6 地址",
+    desc: "IPv4/IPv6 Endereço",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "url",
-    desc: "完整 URL（服务/接口）",
+    desc: "URL completa (serviço/endpoint)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "root_domain",
-    desc: "根域名",
+    desc: "Domínio raiz",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "page_title",
-    desc: "页面标题（HTTP 服务）",
+    desc: "Título da página (serviço HTTP)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "icp",
-    desc: "ICP 备案号",
+    desc: "ICP Nº de registro ICP",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "service_name",
-    desc: "服务名称（非 HTTP 服务）",
+    desc: "Nome do serviço (serviço não HTTP)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "app_name",
-    desc: "应用名称",
+    desc: "Nome do app",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "bundle_id",
-    desc: "应用 Bundle ID",
+    desc: "Aplicação Bundle ID",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "category",
-    desc: "应用分类",
+    desc: "Categoria do app",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "app_icp",
-    desc: "应用 ICP 备案",
+    desc: "Registro ICP do app",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "method",
-    desc: "HTTP 方法 GET/POST/PUT/…",
+    desc: "HTTP Método GET/POST/PUT/…",
     ops: [
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "service_type",
-    desc: "服务类型：http | other",
+    desc: "Tipo de serviço: http | other",
     ops: [
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "record_type",
-    desc: "DNS 解析类型 A/CNAME/MX/…",
+    desc: "DNS Tipo de resolução A/CNAME/MX/…",
     ops: [
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "technology",
-    desc: "技术指纹（数组字段）",
+    desc: "Fingerprint técnico (campo array)",
     ops: [
-      { op: "=", desc: "模糊匹配" },
-      { op: "==", desc: "精确匹配" },
-      { op: "!=", desc: "排除" },
+      { op: "=", desc: "correspondência parcial" },
+      { op: "==", desc: "correspondência exata" },
+      { op: "!=", desc: "excluir" },
     ],
   },
   {
     name: "port",
-    desc: "端口号（整数）",
+    desc: "Porta (inteiro)",
     ops: [
-      { op: "==", desc: "等于" },
-      { op: "!=", desc: "不等于" },
-      { op: ">", desc: "大于" },
-      { op: ">=", desc: "大于等于" },
-      { op: "<", desc: "小于" },
-      { op: "<=", desc: "小于等于" },
+      { op: "==", desc: "igual a" },
+      { op: "!=", desc: "diferente de" },
+      { op: ">", desc: "maior que" },
+      { op: ">=", desc: "maior ou igual a" },
+      { op: "<", desc: "menor que" },
+      { op: "<=", desc: "menor ou igual a" },
     ],
   },
   {
     name: "status_code",
-    desc: "HTTP 状态码（整数）",
+    desc: "HTTP Status code (inteiro)",
     ops: [
-      { op: "==", desc: "等于" },
-      { op: "!=", desc: "不等于" },
-      { op: ">", desc: "大于" },
-      { op: ">=", desc: "大于等于" },
-      { op: "<", desc: "小于" },
-      { op: "<=", desc: "小于等于" },
+      { op: "==", desc: "igual a" },
+      { op: "!=", desc: "diferente de" },
+      { op: ">", desc: "maior que" },
+      { op: ">=", desc: "maior ou igual a" },
+      { op: "<", desc: "menor que" },
+      { op: "<=", desc: "menor ou igual a" },
     ],
   },
-  { name: "company_id", desc: "归属企业 ID（整数）", ops: [{ op: "==", desc: "等于" }] },
-  { name: "task_id", desc: "来源任务 ID（整数）", ops: [{ op: "==", desc: "等于" }] },
+  { name: "company_id", desc: "ID da empresa (inteiro)", ops: [{ op: "==", desc: "igual a" }] },
+  { name: "task_id", desc: "ID da tarefa de origem (inteiro)", ops: [{ op: "==", desc: "igual a" }] },
 ];
 
 const LOGIC_OPS = [
-  { label: "AND", desc: "且（两个条件都满足）" },
-  { label: "OR", desc: "或（满足其中之一）" },
+  { label: "AND", desc: "E (as duas condições valem)" },
+  { label: "OR", desc: "OU (vale qualquer uma)" },
 ];
 
 interface DslSuggestion {
@@ -341,7 +341,7 @@ export function AssetDslSearch({
         <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           ref={inputRef}
-          placeholder="DSL 搜索：domain=example AND status_code>=400"
+          placeholder="DSL Buscar: domain=example AND status_code>=400"
           value={query}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
@@ -375,7 +375,7 @@ export function AssetDslSearch({
       </div>
       {query.trim() && !open && (
         <p className="pl-1 text-[11px] text-muted-foreground">
-          {loading ? "搜索中…" : error ? <span className="text-destructive">{error}</span> : `找到 ${count ?? 0} 条`}
+          {loading ? "Buscando…" : error ? <span className="text-destructive">{error}</span> : `Encontrados: ${count ?? 0} itens`}
         </p>
       )}
     </div>

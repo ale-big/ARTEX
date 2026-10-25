@@ -15,8 +15,20 @@ import (
 // §2.1 / C1). Skill-gated MCP names are NOT in this block; they surface when their
 // skill loads. Returns a single plain segment + boundary 0 when there is no global
 // block to add.
+// languageDirective força a saída do modelo em português do Brasil. Anexado a
+// todo system prompt que passa por deferredSystem (planner, worker, main agent,
+// chat), isso faz nomes de sessão, títulos de intenção, resumos e mensagens
+// saírem em PT-BR sem reescrever os prompts base. Termos técnicos consagrados
+// e identificadores/código permanecem em inglês.
+const languageDirective = "\n\n# IDIOMA / 语言\n" +
+	"Responda SEMPRE em português do Brasil (PT-BR): nomes de sessão e de intenção, " +
+	"títulos, resumos, mensagens ao usuário e relatórios. Mantenha em inglês apenas " +
+	"termos técnicos consagrados (findings, assets, worker, planner, endpoint, payload, " +
+	"token, scan, proxy, etc.) e identificadores/código. Nunca responda em chinês."
+
 func deferredSystem(sysText string, def DeferredInfo) (system []string, boundary int) {
 	sysText += def.FindingGuidance
+	sysText += languageDirective
 	block := actool.RenderDeferredToolsBlock(def.GlobalNames)
 	if block == "" {
 		return []string{sysText}, 0

@@ -1,13 +1,14 @@
+// label is the wire token parsed by server/chat_mentions.go; display is UI-only.
 export const mentionKinds = [
-  { kind: "finding", label: "漏洞", alias: "finding" },
-  { kind: "asset", label: "资产", alias: "asset" },
-  { kind: "company", label: "企业", alias: "company" },
-  { kind: "endpoint", label: "接口", alias: "api" },
-  { kind: "ip", label: "IP", alias: "ip" },
-  { kind: "app", label: "应用", alias: "app" },
-  { kind: "root_domain", label: "域名", alias: "domain" },
-  { kind: "subdomain", label: "子域名", alias: "subdomain" },
-  { kind: "service", label: "服务", alias: "service" },
+  { kind: "finding", label: "漏洞", alias: "finding", display: "Vulnerabilidade" },
+  { kind: "asset", label: "资产", alias: "asset", display: "Asset" },
+  { kind: "company", label: "企业", alias: "company", display: "Empresa" },
+  { kind: "endpoint", label: "接口", alias: "api", display: "Endpoint" },
+  { kind: "ip", label: "IP", alias: "ip", display: "IP" },
+  { kind: "app", label: "应用", alias: "app", display: "Aplicação" },
+  { kind: "root_domain", label: "域名", alias: "domain", display: "Domínio" },
+  { kind: "subdomain", label: "子域名", alias: "subdomain", display: "Subdomínio" },
+  { kind: "service", label: "服务", alias: "service", display: "Serviço" },
 ] as const;
 
 export type MentionKind = (typeof mentionKinds)[number]["kind"];
@@ -30,14 +31,18 @@ export function activeMention(value: string, caret: number) {
 export function mentionSearch(query: string) {
   const text = query.trimStart().toLowerCase();
   for (const item of mentionKinds) {
-    for (const alias of [item.label.toLowerCase(), item.alias]) {
+    // display (PT shown in the menu) must match too, else typing the visible name finds nothing.
+    for (const alias of [item.label.toLowerCase(), item.alias, item.display.toLowerCase()]) {
       if (text === alias || text.startsWith(`${alias} `) || (/[^a-z]/.test(alias) && text.startsWith(alias))) {
         return { kind: item.kind, query: query.trimStart().slice(alias.length).trim(), categories: [] };
       }
     }
   }
   const categories = mentionKinds.filter(
-    (item) => item.label.toLowerCase().startsWith(text) || item.alias.startsWith(text),
+    (item) =>
+      item.label.toLowerCase().startsWith(text) ||
+      item.alias.startsWith(text) ||
+      item.display.toLowerCase().startsWith(text),
   );
   return { kind: "" as const, query: query.trim(), categories };
 }
