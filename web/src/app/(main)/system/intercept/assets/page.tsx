@@ -22,10 +22,10 @@ import type { AssetInterceptKind, AssetInterceptRule } from "@/lib/types";
 // ---- kind 元信息 ----
 
 const KIND_OPTIONS: { value: AssetInterceptKind; label: string; group: string; placeholder: string }[] = [
-  { value: "exact_domain", label: "Domínio (exato)", group: "casamento exato", placeholder: "example.gov.cn" },
+  { value: "exact_domain", label: "Domínio (exato)", group: "casamento exato", placeholder: "example.com" },
   { value: "exact_ip", label: "IP (exato)", group: "casamento exato", placeholder: "203.0.113.10" },
-  { value: "exact_url", label: "URL (exato)", group: "casamento exato", placeholder: "https://example.gov.cn/login" },
-  { value: "fuzzy_domain", label: "Domínio (parcial)", group: "casamento parcial", placeholder: ".gov.cn" },
+  { value: "exact_url", label: "URL (exato)", group: "casamento exato", placeholder: "https://example.com/login" },
+  { value: "fuzzy_domain", label: "Domínio (parcial)", group: "casamento parcial", placeholder: ".example.com" },
   { value: "fuzzy_ip", label: "IP (parcial)", group: "casamento parcial", placeholder: "203.0.113." },
   { value: "fuzzy_url", label: "URL (parcial)", group: "casamento parcial", placeholder: "/admin" },
   { value: "cidr", label: "CIDR Bloco de rede", group: "Bloco de rede", placeholder: "192.168.0.0/16" },
@@ -189,8 +189,8 @@ export default function AssetInterceptPage() {
 
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
-          suporta domínio / IP / URL com casamento exato e parcial, além de blocos CIDR; por padrão intercepta por parcial sites de governo (.gov / .gov.cn) e educação (.edu /
-          .edu.cn)sites
+          suporta domínio / IP / URL com casamento exato e parcial, além de blocos CIDR; nenhuma regra vem por padrão — o escopo é definido pelo operador (e as regras das tarefas
+          valem só para a tarefa)
         </p>
         <Button onClick={openNew} size="sm" className="shrink-0">
           <PlusIcon className="h-4 w-4" />

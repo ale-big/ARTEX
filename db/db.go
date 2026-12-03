@@ -217,9 +217,12 @@ var builtinAgents = []builtinAgent{
 func (d *DB) seedBuiltins() error {
 	for _, a := range builtinAgents {
 		var agentID int64
+		// Fork PT-BR: agentes embutidos nascem com busca na web ligada. O
+		// ON CONFLICT não sobrescreve web_search, então a escolha do usuário
+		// (inclusive um "desligado" explícito) sobrevive a restart e upgrade.
 		err := d.QueryRow(`
-INSERT INTO agents(key, name, description, role, builtin, enabled, interactive_shell, run_seconds)
-VALUES ($1, $2, NULLIF($3,''), $4, true, true, $5, COALESCE($6, 1200))
+INSERT INTO agents(key, name, description, role, builtin, enabled, interactive_shell, run_seconds, web_search)
+VALUES ($1, $2, NULLIF($3,''), $4, true, true, $5, COALESCE($6, 1200), true)
 ON CONFLICT (key) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description
 RETURNING id`, a.key, a.name, a.desc, a.role, a.interactiveShell, a.runSeconds).Scan(&agentID)
 		if err != nil {
@@ -282,37 +285,44 @@ ON CONFLICT (name) DO NOTHING`,
 	if err := d.seedDefaultAssetInterceptRules(); err != nil {
 		return fmt.Errorf("seed asset intercept rules: %w", err)
 	}
+	if err := d.removeBuiltinAssetInterceptRules(); err != nil {
+		return fmt.Errorf("remove builtin asset intercept rules: %w", err)
+	}
 	return nil
 }
 
-// seedDefaultAssetInterceptRules inserts the built-in asset blocklist (fuzzy
-// domain matches for government / education sites) once on first startup. Gated
-// by a settings flag so a user's later disable/delete is never resurrected on
-// restart — same policy as the intercept-rule seed.
+// seedDefaultAssetInterceptRules usava semear a blocklist embutida do autor
+// original (casamento parcial de sites de governo/educação: .gov / .gov.cn /
+// .edu / .edu.cn). O fork PT-BR remove esse padrão: nenhuma rede é bloqueada de
+// fábrica — o escopo é definido pelo operador (regras de escopo da tarefa /
+// sistema), e a lista embutida também pegaria .gov.br / .edu.br (casamento
+// parcial) e a própria pesquisa do agente. A função fica como no-op com o mesmo
+// flag para manter a contabilidade de instalações que já rodaram o seed.
 func (d *DB) seedDefaultAssetInterceptRules() error {
 	if v, _, _ := d.GetSetting("asset_intercept_default_rules_v1"); v == "done" {
 		return nil
 	}
-	rules := []struct {
-		kind    string
-		pattern string
-		note    string
-	}{
-		{"fuzzy_domain", ".gov", "[内置] 政府网站 (.gov)"},
-		{"fuzzy_domain", ".gov.cn", "[内置] 政府网站 (.gov.cn)"},
-		{"fuzzy_domain", ".edu", "[内置] 教育网站 (.edu)"},
-		{"fuzzy_domain", ".edu.cn", "[内置] 教育网站 (.edu.cn)"},
-	}
-	for _, r := range rules {
-		if _, err := d.Exec(`
-INSERT INTO asset_intercept_rules(enabled, kind, pattern, note, builtin)
-VALUES (true, $1, $2, $3, true)
-ON CONFLICT DO NOTHING`, r.kind, r.pattern, r.note); err != nil {
-			return fmt.Errorf("asset rule %q: %w", r.pattern, err)
-		}
-	}
 	return d.SetSetting("asset_intercept_default_rules_v1", "done")
 }
+
+// removeBuiltinAssetInterceptRules remove a blocklist embutida que instalações
+// antigas receberam do seed v1. Só linhas ainda intactas são removidas: além da
+// flag builtin/kind/pattern do seed, exige updated_at = created_at — qualquer
+// edição (note, enabled, pattern) passa pelo trigger da tabela e sobrevive,
+// assim como regras criadas pelo usuário. Gated por flag para rodar uma única vez.
+func (d *DB) removeBuiltinAssetInterceptRules() error {
+	if v, _, _ := d.GetSetting("asset_intercept_default_rules_v2"); v == "done" {
+		return nil
+	}
+	if _, err := d.Exec(`DELETE FROM asset_intercept_rules
+		WHERE builtin = true AND kind = 'fuzzy_domain'
+		  AND pattern IN ('.gov', '.gov.cn', '.edu', '.edu.cn')
+		  AND updated_at = created_at`); err != nil {
+		return fmt.Errorf("remove builtin asset rules: %w", err)
+	}
+	return d.SetSetting("asset_intercept_default_rules_v2", "done")
+}
+
 
 // builtinSkillVisibility maps a shipped skill's directory name → the built-in
 // agent keys that should see it by default. The skill FILES themselves live on the

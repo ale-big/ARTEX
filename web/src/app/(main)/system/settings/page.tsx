@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { CpuIcon, FlaskConicalIcon, KeyboardIcon, RadioTowerIcon, SearchIcon, ShieldAlertIcon } from "lucide-react";
+import { CpuIcon, EyeOffIcon, FlaskConicalIcon, KeyboardIcon, RadioTowerIcon, SearchIcon, ShieldAlertIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,8 @@ export default function SystemSettingsPage() {
   const [injectWorker, setInjectWorker] = React.useState(true);
   // 实验功能:noa 上下文压缩(默认关)。
   const [noaCompaction, setNoaCompaction] = React.useState(false);
+  // 模式 discreto (anti-detecção): doutrina de baixo rastro no planner/worker.
+  const [stealthMode, setStealthMode] = React.useState(false);
   // 纯前端偏好：不走 /api/settings，直接读写 localStorage。
   const sendMode = useChatSendMode();
 
@@ -60,6 +62,7 @@ export default function SystemSettingsPage() {
     setInjectPlanner(s.constraints_inject_planner !== false);
     setInjectWorker(s.constraints_inject_worker !== false);
     setNoaCompaction(!!s.noa_compaction);
+    setStealthMode(!!s.stealth_mode);
   }, []);
 
   const saveWorkers = () => {
@@ -159,6 +162,24 @@ export default function SystemSettingsPage() {
       })
       .catch((e) => {
         setNoaCompaction(!v); // revert on failure
+        toast.error(`Falha ao salvar: ${(e as Error).message}`);
+      });
+  };
+
+  const toggleStealthMode = (v: boolean) => {
+    setStealthMode(v); // otimista
+    api
+      .setSettings({ stealth_mode: v })
+      .then((s) => {
+        apply(s);
+        toast.success(
+          v
+            ? "Modo discreto ativado (planner e worker seguem a doutrina de baixo rastro nas próximas rodadas)"
+            : "Modo discreto desativado",
+        );
+      })
+      .catch((e) => {
+        setStealthMode(!v); // volta em caso de falha
         toast.error(`Falha ao salvar: ${(e as Error).message}`);
       });
   };
@@ -403,6 +424,27 @@ export default function SystemSettingsPage() {
                 onCheckedChange={toggleInjectWorker}
               />
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="mb-4 break-inside-avoid md:mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <EyeOffIcon className="size-4" />
+              Modo discreto (anti-detecção)
+            </CardTitle>
+            <CardDescription>
+              Anexa ao <b>planner</b> e ao <b>worker</b> a doutrina de baixo rastro: planejar a cadeia inteira antes de tocar no alvo, fazer o <b>mínimo de requisições</b> que prova o resultado,
+              evitar varredura em massa, força bruta e repetição de acesso e <b>pesquisar a falha</b> antes de testar às cegas (quando a busca estiver disponível).
+              <br />
+              É <b>comportamento do agente</b>: não altera rede, escopo nem o freio. Vale para as próximas rodadas (o prompt é remontado a cada ciclo), sem reiniciar.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex items-center justify-between gap-4">
+            <Label htmlFor="stealth-mode" className="text-sm font-normal text-muted-foreground">
+              Modo discreto{stealthMode ? " · Ativado" : " · Desativado"}
+            </Label>
+            <Switch id="stealth-mode" checked={stealthMode} disabled={!loaded} onCheckedChange={toggleStealthMode} />
           </CardContent>
         </Card>
 

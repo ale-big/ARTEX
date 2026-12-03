@@ -11,6 +11,23 @@ AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
 ---
 
+## 🇧🇷 Fork PT-BR (ale-big/ARTEX)
+
+Fork em português do Brasil. Mudanças principais:
+
+- **UI 100% em PT-BR** e saída dos agentes em PT-BR (planner, worker, chat, relatórios).
+- **Modo discreto (anti-detecção)**: doutrina de baixo rastro no planner/worker — planejar a
+  cadeia inteira, mínimo de requisições/eventos no alvo, sem varredura em massa, pesquisar antes
+  de testar. Prompt na íntegra em [`docs/modo-discreto.md`](docs/modo-discreto.md).
+- **Sem bloqueio de rede por padrão**: as regras embutidas de gov/edu foram removidas (seed +
+  migração); o escopo é definido pelo operador.
+- **Busca na web ligada por padrão** (global + agentes embutidos).
+
+> ⚠️ Uso apenas em laboratório isolado, para estudo e verificação local — a seção de licença e
+> restrições ao final proíbe testes contra qualquer sistema conectado, mesmo com autorização.
+
+---
+
 ## 截图预览
 
 > 完整交互见[在线 Demo](https://artex-demo.vercel.app/)。

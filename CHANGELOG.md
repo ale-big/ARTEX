@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### Fork PT-BR (ale-big/ARTEX)
+
+- **Modo discreto (anti-detecção)**: novo toggle em Configurações que anexa ao planner e ao worker a doutrina de baixo rastro — planejar a cadeia inteira, mínimo de requisições/eventos no alvo, sem varredura em massa, sem repetir acesso e pesquisar antes de testar. Prompt na íntegra em `docs/modo-discreto.md`; implementação em `agent/stealth.go` (com teste). Não altera rede, escopo nem o freio.
+- **Sem bloqueio de rede por padrão**: removida a blocklist embutida de gov/edu (`.gov/.gov.cn/.edu/.edu.cn`) — o seed não semeia mais essas regras e uma migração remove as que existiam em instalações antigas. Exemplos `.gov.cn` do formulário trocados por neutros.
+- **Busca na web ligada por padrão**: `web_search_enabled` fica ligado quando não há valor gravado, e os agentes embutidos nascem com busca habilitada. Quem já desligou a busca em um agente mantém a escolha (sem migração retroativa).
+
 ## [0.3.15] - 2026-10-07
 
 ### 拦截

@@ -74,6 +74,10 @@ type Worker struct {
 	// injected into the worker system prompt. Read per run so the settings toggle
 	// takes effect without rebuilding the agent. nil = inject (default).
 	injectConstraints func() bool
+	// stealth resolves whether the "modo discreto" doctrine gets injected into
+	// the worker system prompt. Read per run so the settings toggle takes effect
+	// without rebuilding the agent. nil = off (default).
+	stealth func() bool
 	// nonStreamingFn resolves whether this run uses the non-streaming (Complete)
 	// path. Read per run so a profile/task toggle takes effect without rebuilding
 	// the agent. nil = streaming (default).
@@ -140,6 +144,14 @@ func (w *Worker) SetConstraintInject(fn func() bool) { w.injectConstraints = fn 
 
 // wantConstraints reports whether constraint injection is enabled (default yes).
 func (w *Worker) wantConstraints() bool { return w.injectConstraints == nil || w.injectConstraints() }
+
+// SetStealth wires a resolver deciding whether the "modo discreto" doctrine is
+// injected into the worker system prompt. Read per run so the settings toggle
+// takes effect without rebuilding the agent. nil = off (default).
+func (w *Worker) SetStealth(fn func() bool) { w.stealth = fn }
+
+// stealthOn reports whether the discreet mode is on (default off).
+func (w *Worker) stealthOn() bool { return w.stealth != nil && w.stealth() }
 
 // SetRunTimeout configures the per-intent wall-clock budget for the main
 // exploration (0 = unlimited). When it fires, the SDK settlement phase still runs
@@ -396,6 +408,9 @@ func (w *Worker) execute(ctx context.Context, name string, taskID int64, as *db.
 	sysBody := workerSystem(w.proxyAddr, w.proxyCACert, w.workDir, runDir)
 	if w.wantConstraints() {
 		sysBody += constraintBlock(ts) // 操作约束(若有)注入系统提示,worker 执行时严格遵守
+	}
+	if w.stealthOn() {
+		sysBody += stealthBlock() // modo discreto: doutrina de baixo rastro (opção do operador; ver stealth.go)
 	}
 	// 意图块 → 意图锚定资产块 → 启动指令，依次追加到 system 尾部（与 constraintBlock 同一套追加法）。
 	sysBody += renderIntentTask(intent)

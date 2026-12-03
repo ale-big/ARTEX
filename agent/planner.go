@@ -35,6 +35,7 @@ type Planner struct {
 	webSearch         WebSearchOpts                          // web_search tool backend selection (off by default)
 	workDir           string                                 // shared work dir (surfaced in prompt as artifact-output target)
 	injectConstraints func() bool                            // resolver: inject task operation constraints into system prompt? (nil = yes)
+	stealth           func() bool                            // resolver: modo discreto (doutrina de baixo rastro no prompt)? (nil = off)
 	nonStreamingFn    func() bool                            // resolver: use non-streaming (Complete) path? (nil = streaming)
 	noaEnabledFn      func() bool                            // resolver: use experimental noa compaction? (nil = off)
 	maxTokensFn       func() int                             // resolver: per-reply output cap (nil/0 = send no cap)
@@ -102,6 +103,14 @@ func (p *Planner) SetConstraintInject(fn func() bool) { p.injectConstraints = fn
 
 // wantConstraints reports whether constraint injection is enabled (default yes).
 func (p *Planner) wantConstraints() bool { return p.injectConstraints == nil || p.injectConstraints() }
+
+// SetStealth wires a resolver deciding whether the "modo discreto" doctrine is
+// injected into the planner system prompt. Read per round so the settings toggle
+// takes effect without rebuilding the agent. nil = off (default).
+func (p *Planner) SetStealth(fn func() bool) { p.stealth = fn }
+
+// stealthOn reports whether the discreet mode is on (default off).
+func (p *Planner) stealthOn() bool { return p.stealth != nil && p.stealth() }
 
 // todoFor returns the task's persistent planning todo store, creating it on first
 // use. Shared across all of this task's planner wake-ups.
@@ -393,6 +402,9 @@ func (p *Planner) Plan(ctx context.Context, taskID int64, as *db.AssetStore, ts 
 	sysBody := plannerSystem(goal, p.workDir, taskDir)
 	if p.wantConstraints() {
 		sysBody += constraintBlock(ts) // 操作约束(若有)注入系统提示,框定探索边界
+	}
+	if p.stealthOn() {
+		sysBody += stealthBlock() // modo discreto: doutrina de baixo rastro (opção do operador; ver stealth.go)
 	}
 	system, boundary := deferredSystem(sysBody, def)
 	// planner 无自身墙钟预算;有 deadline 时把 MaxDuration 夹逼到剩余,让在跑的规划轮在

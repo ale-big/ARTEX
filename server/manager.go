@@ -261,6 +261,12 @@ const (
 	// only routes the search backend) and the per-profile LLM proxy.
 	settingGlobalProxy = "global_proxy"
 	settingWorkers     = "workers"
+	// settingStealthMode liga o modo discreto (anti-detecção): o planner e o
+	// worker recebem a doutrina de baixo rastro (planejar a cadeia inteira,
+	// mínimo de requisições/eventos no alvo, sem varredura em massa, pesquisar
+	// antes de testar). É comportamento do agente: não mexe em rede, escopo
+	// nem no freio. Lido a cada rodada, então vale sem reiniciar.
+	settingStealthMode = "stealth_mode"
 	settingLLMRecord   = "llm_record"
 	// LLM 轮询(故障转移)。默认关闭——开启后走「全局激活配置」的 agent 在当前配置
 	// 不可用(余额不足/key 失效/限流/服务异常)时自动切到下一个配置。
@@ -313,6 +319,10 @@ func (m *Manager) SetConcurrency(enabled bool, limit int) error {
 	}
 	return m.pg.SetSetting(settingConcurrencyOn, strconv.FormatBool(enabled))
 }
+
+// stealthOn lê o modo discreto (anti-detecção). Lido a cada rodada do
+// planner/worker, então a mudança vale sem reiniciar.
+func (m *Manager) stealthOn() bool { return m.pg.GetBool(settingStealthMode, false) }
 
 // Workers returns the configured concurrent work-agent count (default 3). Read
 // per-task at engine.Run, so a change applies to tasks started afterwards.
@@ -412,8 +422,9 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	m.trafficOn = pg.GetBool(settingTrafficCapture, false)
 	// LLM 录制开关（默认关）。录制器每次调用时读取此标志。
 	m.llmRecOn = pg.GetBool(settingLLMRecord, false)
-	// Load persisted web-search config (default: off, ddgs).
-	m.webSearchOn = pg.GetBool(settingWebSearchOn, false)
+	// Load persisted web-search config. Fork PT-BR: ligada por padrão (o valor
+	// gravado manda quando existe; ausente = ligada). Backend padrão: ddgs.
+	m.webSearchOn = pg.GetBool(settingWebSearchOn, true)
 	if v, ok, _ := pg.GetSetting(settingWebSearchBackend); ok && v != "" {
 		m.webSearchBackend = v
 	} else {
