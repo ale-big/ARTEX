@@ -1,0 +1,89 @@
+name: docker
+
+# Publica a imagem do ARTEX no GHCR.
+#
+# O publish usa o GITHUB_TOKEN do próprio Actions (permissão `packages: write`
+# abaixo) — não precisa de PAT local nem de `docker login` na sua máquina.
+#
+# Dispara:
+#   - à mão: aba Actions → "docker" → "Run workflow" (workflow_dispatch);
+#   - automático: push na main que toque em código, front, Dockerfile ou skills.
+#
+# Imagem publicada: ghcr.io/<owner>/artex:latest (+ tag do branch/tag de origem).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "start.sh"
+      - "skills/**"
+      - "web/**"
+      - "**/*.go"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/docker.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          cache: true
+      - name: Build frontend (static export)
+        run: |
+          npm ci
+          npm run build:static
+        working-directory: web
+      - name: Embed frontend into the Go binary tree
+        run: |
+          mkdir -p server/webui/dist
+          rsync -a --delete web/out/ server/webui/dist/
+      # build.sh roda `go mod verify` antes de compilar e embute o front (-tags embedui).
+      - name: Build linux binaries (amd64 + arm64)
+        env:
+          ARTEX_SKIP_FRONTEND: "1"
+          ARTEX_SKIP_NPM_CI: "1"
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            ARTEX_TARGET_OS=linux ARTEX_TARGET_ARCH="$arch" ./build.sh
+            mkdir -p "dist/$arch"
+            cp "dist/artex-linux-$arch/artex" "dist/$arch/artex"
+          done
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/artex
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=raw,value=latest
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

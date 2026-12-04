@@ -61,3 +61,5 @@ Thumbs.db
 /bench/
 /Dockerfile.bench
 /Dockerfile.bench.v2
+# Artefatos locais do /impl-peer-review (prompts, diffs, findings)
+.peer-reviews/
