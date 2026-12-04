@@ -126,6 +126,10 @@ else
   rsync -a --delete web/out/ server/webui/dist/
 fi
 
+# 校验每个依赖与 go.sum（go.sum 与公共校验和数据库一致），再开始编译。
+info "验证 Go 模块校验和（go mod verify）"
+GOSUMDB="$ARTEX_GOSUMDB" go mod verify
+
 compress_binary() {
   binary="$1"
   goos="$2"

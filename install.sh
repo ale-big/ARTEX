@@ -19,7 +19,23 @@ ensure_docker(){
   case "$(uname -s)" in
     Linux)
       if [ "$(ask '自动安装 Docker? (y/n)' y)" = y ]; then
-        curl -fsSL https://get.docker.com | sh
+        # Instala pelo repositório oficial assinado (apt), não por `curl | sh` de
+        # script remoto: o apt verifica a assinatura GPG dos pacotes.
+        . /etc/os-release
+        distro="${ID:-debian}"
+        case "$distro" in
+          debian|ubuntu) ;;
+          *) die "Instale o Docker manualmente (https://docs.docker.com/engine/install/) e rode de novo" ;;
+        esac
+        sudo apt-get update
+        sudo apt-get install -y ca-certificates curl gnupg
+        sudo install -m 0755 -d /etc/apt/keyrings
+        curl -fsSL "https://download.docker.com/linux/${distro}/gpg" | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+        sudo chmod a+r /etc/apt/keyrings/docker.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/${distro} ${VERSION_CODENAME} stable" \
+          | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+        sudo apt-get update
+        sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
         sudo usermod -aG docker "$USER" || true
         ok "Docker 安装完成（用户组变更需重新登录后免 sudo）"
       else
